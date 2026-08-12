@@ -3,7 +3,7 @@ import org.jlleitschuh.gradle.ktlint.reporter.ReporterType
 plugins {
     kotlin("jvm")
     application
-    id("org.jlleitschuh.gradle.ktlint")
+    id("no.nav.ktlintgradle.ktlint")
 }
 
 application {

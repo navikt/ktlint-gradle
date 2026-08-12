@@ -18,7 +18,7 @@ plugins {
     id("com.netflix.nebula.release")
 }
 
-val pluginGroup = "org.jlleitschuh.gradle"
+val pluginGroup = "no.nav.ktlintgradle"
 group = pluginGroup
 description = "This plugin creates convenient tasks in your Gradle project that run ktlint checks or do code auto format."
 repositories {
@@ -225,6 +225,22 @@ fun setupPublishingEnvironment() {
 
 setupPublishingEnvironment()
 
+// Publish this Nav fork to GitHub Packages under the navikt/ktlint-gradle repository so it can be
+// consumed by cplt projects. Authentication uses a GitHub Actions token (GITHUB_TOKEN) or, for
+// local/manual publishing, the GITHUB_ACTOR/GITHUB_TOKEN environment variables.
+publishing {
+    repositories {
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/navikt/ktlint-gradle")
+            credentials {
+                username = System.getenv("GITHUB_ACTOR")
+                password = System.getenv("GITHUB_TOKEN")
+            }
+        }
+    }
+}
+
 configurations.named("runtimeClasspath") {
     attributes {
         attribute(GradlePluginApiVersion.GRADLE_PLUGIN_API_VERSION_ATTRIBUTE, objects.named("7.4"))
@@ -232,13 +248,15 @@ configurations.named("runtimeClasspath") {
 }
 
 gradlePlugin {
-    vcsUrl = "https://github.com/JLLeitschuh/ktlint-gradle"
+    // Fork published by Nav (navikt) to GitHub Packages under Nav-specific coordinates so it
+    // doesn't collide with the upstream org.jlleitschuh.gradle.ktlint artifacts on Maven Central.
+    vcsUrl = "https://github.com/navikt/ktlint-gradle"
     website = vcsUrl
     (plugins) {
         register("ktlintPlugin") {
-            id = "org.jlleitschuh.gradle.ktlint"
+            id = "$pluginGroup.ktlint"
             implementationClass = "org.jlleitschuh.gradle.ktlint.KtlintPlugin"
-            displayName = "Ktlint Gradle Plugin"
+            displayName = "Ktlint Gradle Plugin (Nav fork)"
             tags = listOf("ktlint", "kotlin", "linting")
             description = project.description
         }

@@ -1,0 +1,60 @@
+name: "Publish Nav fork to GitHub Packages"
+# Publishes this Nav fork of ktlint-gradle (coordinates: no.nav.ktlintgradle) to the
+# navikt/ktlint-gradle GitHub Packages Maven registry, so it can be consumed by cplt projects.
+#
+# Triggered by pushing a tag matching nav-v<version> (e.g. nav-v14.3.0), or manually via
+# workflow_dispatch for ad-hoc publishing of the current commit as a dev snapshot.
+on:
+  push:
+    tags:
+      - nav-v[0-9]+.[0-9]+.[0-9]+
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    name: "Publish plugin"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@bf7454d06d71f1098171f2acdf0cd4708d7b5920 # v2.20.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Set up JDK 8
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          java-version: 8
+          distribution: 'zulu'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Publish release (tagged nav-v*)
+        if: startsWith(github.ref, 'refs/tags/nav-v')
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ./plugin/gradlew \
+          -p ./plugin \
+          -Prelease.disableGitChecks=true \
+          -Prelease.useLastTag=true \
+          final \
+          publish
+
+      - name: Publish dev snapshot (manual dispatch)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ./plugin/gradlew \
+          -p ./plugin \
+          -Prelease.disableGitChecks=true \
+          devSnapshot \
+          publish

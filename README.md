@@ -19,6 +19,12 @@ auto format.
 The plugin can be applied to any project, but only activates if that project has the kotlin plugin applied.
 The assumption being that you would not want to lint code you weren't compiling.
 
+> **Nav fork**: [navikt/ktlint-gradle](https://github.com/navikt/ktlint-gradle) publishes a Nav-internal
+> build of this plugin (coordinates `no.nav.ktlintgradle.ktlint`) to GitHub Packages, including the
+> [`JAVA_TOOL_OPTIONS` propagation workaround](https://github.com/JLLeitschuh/ktlint-gradle/issues/1110)
+> needed to run ktlint under sandboxed tooling on cplt projects. See
+> [Nav fork: consuming from GitHub Packages](#nav-fork-consuming-from-github-packages) below.
+
 ## Table of content
 - [Supported Kotlin plugins](#supported-kotlin-plugins)
 - [How to use](#how-to-use)
@@ -34,6 +40,7 @@ The assumption being that you would not want to lint code you weren't compiling.
     - [Customer reporters](#custom-reporters)
     - [Changing workers memory usage](#changing-workers-memory-usage)
   - [Samples](#samples)
+- [Nav fork: consuming from GitHub Packages](#nav-fork-consuming-from-github-packages)
 - [Task details](#tasks-added)
   - [Main tasks](#main-tasks)
   - [Additional tasks](#additional-helper-tasks)
@@ -42,6 +49,7 @@ The assumption being that you would not want to lint code you weren't compiling.
   - [Importing the project](#importing)
   - [Building the project](#building)
 - [Links](#links)
+
 
 ## Supported Kotlin plugins
 
@@ -511,6 +519,48 @@ This repository provides the following examples of how to set up this plugin:
 - [kotlin-multiplatform-android](/samples/kotlin-mpp-android) - applies plugin to Kotlin android multiplatform module
 - [kotlin-rulesets-using](/samples/kotlin-rulesets-using) - adds custom [example](/samples/kotlin-rulesets-creating) ruleset
 - [kotlin-reporter-using](/samples/kotlin-reporter-using) - adds custom [example](/samples/kotlin-reporter-creating) reporter
+
+## Nav fork: consuming from GitHub Packages
+
+[navikt/ktlint-gradle](https://github.com/navikt/ktlint-gradle) is a Nav-internal fork of this
+plugin, published to GitHub Packages under Nav-specific Maven coordinates so it does not collide
+with the upstream `org.jlleitschuh.gradle.ktlint` artifacts. It includes the same
+[`JAVA_TOOL_OPTIONS` propagation workaround](#java_tool_options-propagation-to-the-worker-daemon)
+described above, needed to run ktlint under sandboxed tooling on cplt projects.
+
+To consume it from a Gradle project, add the GitHub Packages repository (requires a GitHub token
+with `read:packages` scope) and apply the plugin using the Nav coordinates:
+
+<details open>
+<summary>Kotlin</summary>
+
+```kotlin
+pluginManagement {
+    repositories {
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/navikt/ktlint-gradle")
+            credentials {
+                username = providers.gradleProperty("gpr.user").orNull ?: System.getenv("GITHUB_ACTOR")
+                password = providers.gradleProperty("gpr.token").orNull ?: System.getenv("GITHUB_TOKEN")
+            }
+        }
+        gradlePluginPortal()
+    }
+}
+```
+
+```kotlin
+plugins {
+    id("no.nav.ktlintgradle.ktlint") version "<nav_fork_version>"
+}
+```
+</details>
+
+New versions of the Nav fork are published by the
+[`nav-publish-github-packages.yml`](/.github/workflows/nav-publish-github-packages.yml) workflow
+in the `navikt/ktlint-gradle` repository, either on pushing a `nav-v<version>` tag (release) or via
+manual `workflow_dispatch` (dev snapshot).
 
 ## Tasks Added
 

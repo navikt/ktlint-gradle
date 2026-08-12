@@ -9,7 +9,9 @@ plugins {
     kotlin("jvm") apply false
     id("com.android.application") apply false
     kotlin("multiplatform") apply false
-    id("org.jlleitschuh.gradle.ktlint")
+    // Nav fork: applies the plugin under its Nav-specific id, since this build's own
+    // ktlint task dogfoods the plugin defined by the included `plugin` build.
+    id("no.nav.ktlintgradle.ktlint")
 }
 
 allprojects {
