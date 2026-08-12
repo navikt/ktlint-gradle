@@ -128,7 +128,7 @@ class EditorConfigTests : AbstractPluginTest() {
                 """
                 plugins {
                     id "org.jetbrains.kotlin.jvm"
-                    id "org.jlleitschuh.gradle.ktlint"
+                    id "no.nav.ktlintgradle.ktlint"
                 }
                 """.trimIndent()
             )

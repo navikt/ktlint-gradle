@@ -594,7 +594,7 @@ class KtlintPluginTest : AbstractPluginTest() {
             producerDir.buildFile().writeText(
                 """
                 plugins {
-                    id "org.jlleitschuh.gradle.ktlint"
+                    id "no.nav.ktlintgradle.ktlint"
                 }
                 configurations.create('default')
                 artifacts {

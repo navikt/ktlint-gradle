@@ -24,7 +24,7 @@ fun androidProjectSetup(
         |plugins {
         |    id("com.android.application")
         |$kotlinPluginDeclaration
-        |    id("org.jlleitschuh.gradle.ktlint")
+        |    id("no.nav.ktlintgradle.ktlint")
         |}
         |
         |repositories {
@@ -74,7 +74,7 @@ fun androidProjectSetup(
         |
         |    plugins {
         |$kotlinSettingsDeclaration
-        |        id("org.jlleitschuh.gradle.ktlint") version ("${TestVersions.pluginVersion}")
+        |        id("no.nav.ktlintgradle.ktlint") version ("${TestVersions.pluginVersion}")
         |    $newAgp}
         |$oldAgpHack}
         |

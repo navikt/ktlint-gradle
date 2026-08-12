@@ -16,7 +16,7 @@ private fun pluginsBlockWithMainPluginAndKotlinPlugin(
     """
         plugins {
             id '$kotlinPluginId'${if (kotlinVersion != null) " version '$kotlinVersion'" else ""}
-            id 'org.jlleitschuh.gradle.ktlint'
+            id 'no.nav.ktlintgradle.ktlint'
         }
     """.trimIndent()
 

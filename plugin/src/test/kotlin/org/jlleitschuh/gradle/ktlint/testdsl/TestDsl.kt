@@ -151,7 +151,7 @@ fun projectSetup(
         """
         |plugins {
         |    id 'org.jetbrains.kotlin.$kotlinPluginType'
-        |    id 'org.jlleitschuh.gradle.ktlint'
+        |    id 'no.nav.ktlintgradle.ktlint'
         |}
         |
         |repositories {
@@ -172,7 +172,7 @@ fun projectSetup(
         |
         |    plugins {
         |         id 'org.jetbrains.kotlin.$kotlinPluginType' version '$kotlinPluginVersion'
-        |         id 'org.jlleitschuh.gradle.ktlint' version '${TestVersions.pluginVersion}'
+        |         id 'no.nav.ktlintgradle.ktlint' version '${TestVersions.pluginVersion}'
         |    }
         |}
         |
