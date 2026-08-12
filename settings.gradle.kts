@@ -3,7 +3,7 @@ import java.util.Properties
 pluginManagement {
     includeBuild("./plugin")
     plugins {
-        id("org.jetbrains.kotlin.jvm") version "2.4.0-Beta2"
+        id("org.jetbrains.kotlin.jvm") version "2.4.10"
         kotlin("multiplatform") version "2.4.0-Beta2"
         id("com.android.application") version "8.8.0"
     }
